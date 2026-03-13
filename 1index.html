@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>塔罗占卜</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI";
+}
+
+body{
+background:radial-gradient(circle at top,#1a0f2e,#090516);
+color:white;
+height:100vh;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+text-align:center;
+}
+
+/* 标题 */
+
+h1{
+font-size:34px;
+margin-bottom:10px;
+}
+
+.subtitle{
+opacity:0.7;
+margin-bottom:25px;
+}
+
+/* 按钮 */
+
+button{
+padding:12px 28px;
+border-radius:30px;
+border:none;
+background:linear-gradient(45deg,#8e44ff,#4a6cf7);
+color:white;
+cursor:pointer;
+margin-bottom:30px;
+font-size:16px;
+}
+
+/* 牌阵 */
+
+.board{
+display:grid;
+grid-template-columns:repeat(4,120px);
+gap:20px;
+justify-content:center;
+perspective:1200px;
+}
+
+/* 卡牌 */
+
+.card{
+width:110px;
+height:180px;
+position:relative;
+transform-style:preserve-3d;
+transition:transform 0.8s;
+cursor:pointer;
+}
+
+.card.flip{
+transform:rotateY(180deg);
+}
+
+.card.reversed.flip{
+transform:rotateY(180deg) rotate(180deg);
+}
+
+/* 面 */
+
+.face{
+position:absolute;
+width:100%;
+height:100%;
+backface-visibility:hidden;
+border-radius:12px;
+display:flex;
+align-items:center;
+justify-content:center;
+padding:8px;
+}
+
+.back{
+background:linear-gradient(135deg,#7b2ff7,#f107a3);
+}
+
+.front{
+background:white;
+color:black;
+transform:rotateY(180deg);
+flex-direction:column;
+font-size:14px;
+}
+
+/* 洗牌 */
+
+.shuffle{
+animation:shuffle 0.5s infinite alternate;
+}
+
+@keyframes shuffle{
+
+from{
+transform:translateY(-8px) rotate(-6deg);
+}
+
+to{
+transform:translateY(8px) rotate(6deg);
+}
+
+}
+
+/* 解读 */
+
+.reading{
+margin-top:35px;
+max-width:600px;
+line-height:1.7;
+font-size:15px;
+opacity:0.9;
+white-space:pre-line;
+}
+
+/* 手机 */
+
+@media(max-width:600px){
+
+.board{
+grid-template-columns:repeat(3,90px);
+gap:12px;
+}
+
+.card{
+width:80px;
+height:130px;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>🔮 塔罗占卜</h1>
+<div class="subtitle">点击洗牌，然后逐张翻牌</div>
+
+<button onclick="shuffle()">洗牌</button>
+
+<div class="board" id="board"></div>
+
+<div class="reading" id="reading"></div>
+
+<script>
+
+/* 塔罗牌数据 */
+
+const tarot=[
+
+{name:"愚者",up:"新的开始与冒险",down:"鲁莽、迷失方向"},
+{name:"魔术师",up:"创造与行动力",down:"操控或欺骗"},
+{name:"女祭司",up:"直觉与神秘",down:"忽视内心"},
+{name:"女皇",up:"丰盛与成长",down:"依赖与停滞"},
+{name:"皇帝",up:"秩序与权威",down:"控制欲过强"},
+{name:"教皇",up:"传统与学习",down:"僵化观念"},
+{name:"恋人",up:"爱情与选择",down:"关系冲突"},
+{name:"战车",up:"胜利与意志",down:"失去控制"},
+{name:"力量",up:"勇气与温柔",down:"缺乏自信"},
+{name:"隐士",up:"内省与智慧",down:"孤立"},
+{name:"命运之轮",up:"转机与命运",down:"停滞循环"},
+{name:"正义",up:"公平与因果",down:"不公"},
+{name:"倒吊人",up:"新视角",down:"停滞"},
+{name:"死神",up:"结束带来新生",down:"抗拒改变"},
+{name:"节制",up:"平衡",down:"失衡"},
+{name:"恶魔",up:"欲望束缚",down:"摆脱控制"},
+{name:"塔",up:"突然改变",down:"危机延迟"},
+{name:"星星",up:"希望",down:"失望"},
+{name:"月亮",up:"直觉",down:"迷惑"},
+{name:"太阳",up:"成功与快乐",down:"短暂低落"},
+{name:"审判",up:"觉醒",down:"逃避责任"},
+{name:"世界",up:"完成与圆满",down:"未完成"}
+
+]
+
+let spread=[]
+
+const board=document.getElementById("board")
+
+/* 创建牌阵 */
+
+function createBoard(){
+
+board.innerHTML=""
+
+for(let i=0;i<10;i++){
+
+let card=document.createElement("div")
+card.className="card"
+
+card.innerHTML=`
+
+<div class="face back">✨</div>
+<div class="face front">?</div>
+
+`
+
+card.onclick=()=>flipCard(card,i)
+
+board.appendChild(card)
+
+}
+
+}
+
+createBoard()
+
+/* 洗牌 */
+
+function shuffle(){
+
+spread=[]
+
+for(let i=0;i<10;i++){
+
+let card=tarot[Math.floor(Math.random()*tarot.length)]
+
+let reversed=Math.random()<0.5
+
+spread.push({card,reversed})
+
+}
+
+document.querySelectorAll(".card").forEach(c=>{
+c.classList.add("shuffle")
+c.classList.remove("flip")
+c.classList.remove("reversed")
+})
+
+document.getElementById("reading").innerText=""
+
+setTimeout(()=>{
+
+document.querySelectorAll(".card").forEach(c=>{
+c.classList.remove("shuffle")
+})
+
+},1000)
+
+}
+
+/* 翻牌 */
+
+function flipCard(el,index){
+
+if(el.classList.contains("flip")) return
+
+let data=spread[index]
+
+el.classList.add("flip")
+
+if(data.reversed) el.classList.add("reversed")
+
+let front=el.querySelector(".front")
+
+front.innerHTML=`
+
+<strong>${data.card.name}</strong>
+<br>
+${data.reversed?"逆位":"正位"}
+
+`
+
+generateReading()
+
+}
+
+/* 自动解读 */
+
+function generateReading(){
+
+let opened=[...document.querySelectorAll(".card.flip")]
+
+if(opened.length<10) return
+
+let text="🔮 塔罗解读\n\n"
+
+spread.forEach((item,i)=>{
+
+let meaning=item.reversed?item.card.down:item.card.up
+
+text+=`${i+1}. ${item.card.name} (${item.reversed?"逆位":"正位"}) — ${meaning}\n`
+
+})
+
+document.getElementById("reading").innerText=text
+
+}
+
+</script>
+
+</body>
+</html>
